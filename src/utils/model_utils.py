@@ -1,29 +1,35 @@
-from gensim.models import KeyedVectors
-import numpy as np
+"""Model utilities for training, evaluation and persistence."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import joblib
+import pandas as pd
+from sklearn import metrics
 
 
-def load_embedding(path='../models/glove/glove_s50.txt'):
-    print("Loading Word2Vec Model...")
-    return KeyedVectors.load_word2vec_format(path)
+def load_split(path: str | Path) -> tuple[pd.Series, pd.Series]:
+    df = pd.read_csv(path)
+    if not {"text", "label"}.issubset(df.columns):
+        raise ValueError(f"Expected columns ['text', 'label'] in {path}")
+    return df["text"], df["label"]
 
 
-def get_vector(word, model):
-    if word in model:
-        return model[word]
-    else:
-        return None
+def classification_summary(y_true, y_pred) -> dict[str, float]:
+    return {
+        "accuracy": metrics.accuracy_score(y_true, y_pred),
+        "precision_macro": metrics.precision_score(y_true, y_pred, average="macro", zero_division=0),
+        "recall_macro": metrics.recall_score(y_true, y_pred, average="macro", zero_division=0),
+        "f1_macro": metrics.f1_score(y_true, y_pred, average="macro", zero_division=0),
+    }
 
 
-def is_in_model(word, model):
-    return word in model
+def save_model(model, path: str | Path) -> None:
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    joblib.dump(model, path)
 
 
-def create_embedding_matrix(embedding_index, vocab_size, tokenizer, dimensions=50):
-    embedding_matrix = np.zeros((vocab_size, dimensions))
-    if embedding_index is None:
-        embedding_index = load_embedding()
-    for word, i in tokenizer.word_index.items():
-        embedding_vector = get_vector(word, embedding_index)
-        if embedding_vector is not None:
-            embedding_matrix[i] = embedding_vector
-    return embedding_matrix
+def load_model(path: str | Path):
+    return joblib.load(path)

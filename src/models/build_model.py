@@ -1,18 +1,37 @@
-from keras.layers import Embedding, Flatten, Dropout, Dense, Conv1D, MaxPooling1D
-from keras.models import Sequential
+"""Factory helpers to build candidate tweet sentiment models."""
+
+from __future__ import annotations
+
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.pipeline import Pipeline
+from sklearn.svm import LinearSVC
 
 
-def baseline_model(vocab_size=7267, input_length=16):
-    model = Sequential()
-    model.add(Embedding(vocab_size, 8, input_length=input_length, trainable=False))
-    model.add(Conv1D(filters=100, kernel_size=3, padding='same', activation='relu'))
-    model.add(MaxPooling1D(pool_size=2))
-    model.add(Flatten())
-    model.add(Dense(250, activation='relu'))
-    model.add(Dropout(0.5))
-    model.add(Dense(1, activation='sigmoid'))
-    model.compile(optimizer='adam', loss='binary_crossentropy', metrics=['acc'])
-    print(model.summary())
-    return model
+def build_logistic_regression_model(random_state: int = 42) -> Pipeline:
+    return Pipeline(
+        [
+            ("tfidf", TfidfVectorizer(ngram_range=(1, 2), min_df=2, max_df=0.95, sublinear_tf=True)),
+            ("clf", LogisticRegression(max_iter=200, class_weight="balanced", random_state=random_state)),
+        ]
+    )
 
+
+def build_linear_svm_model(random_state: int = 42) -> Pipeline:
+    return Pipeline(
+        [
+            ("tfidf", TfidfVectorizer(ngram_range=(1, 2), min_df=2, max_df=0.95, sublinear_tf=True)),
+            ("clf", LinearSVC(class_weight="balanced", random_state=random_state)),
+        ]
+    )
+
+
+def build_naive_bayes_model() -> Pipeline:
+    return Pipeline(
+        [
+            ("tfidf", TfidfVectorizer(ngram_range=(1, 2), min_df=2, max_df=0.95, sublinear_tf=True)),
+            ("clf", MultinomialNB(alpha=0.5)),
+        ]
+    )
 
