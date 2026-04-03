@@ -1,56 +1,107 @@
 twitter-analysis-dl
 ==============================
 
-Twitter Analysis using Deep Learning Models
+Twitter sentiment analysis with practical NLP modeling and diagnostics.
 
-Project Organization
-------------
+## What is improved
+
+This repository now includes a full, reproducible workflow to:
+
+1. Build a cleaned train/validation/test dataset from raw tweet files (CSV/JSON/JSONL).
+2. Train **multiple models** (Logistic Regression, Linear SVM, Naive Bayes, MLP).
+3. Automatically select the best model by validation macro-F1.
+4. Score new data and evaluate labeled test data.
+5. Generate analysis plots (validation leaderboard + confusion matrix).
+
+## Quickstart
+
+### 1) Install dependencies
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+### 2) Build processed data
+
+```bash
+python src/data/make_dataset.py data/raw/tweets.csv data/processed \
+  --text-column text --label-column sentiment
+```
+
+Outputs:
+- `data/processed/train.csv`
+- `data/processed/validation.csv`
+- `data/processed/test.csv`
+- `data/processed/dataset_clean.csv`
+
+### 3) Train and compare models
+
+```bash
+python src/models/train_model.py \
+  data/processed/train.csv \
+  data/processed/validation.csv \
+  models
+```
+
+Outputs:
+- `models/best_model.joblib`
+- `models/validation_metrics.csv`
+- `models/best_model_validation_report.txt`
+- `models/training_metadata.json`
+
+### 4) Predict test set
+
+```bash
+python src/models/predict_model.py \
+  models/best_model.joblib \
+  data/processed/test.csv \
+  models/test_predictions.csv
+```
+
+### 5) Generate visual diagnostics
+
+```bash
+python src/visualization/visualize.py \
+  models/validation_metrics.csv \
+  models/test_predictions.csv \
+  reports/figures
+```
+
+Outputs:
+- `reports/figures/validation_leaderboard.png`
+- `reports/figures/confusion_matrix.png`
+
+## Project Organization
 
     ├── LICENSE
-    ├── Makefile           <- Makefile with commands like `make data` or `make train`
-    ├── README.md          <- The top-level README for developers using this project.
+    ├── Makefile
+    ├── README.md
     ├── data
-    │   ├── external       <- Data from third party sources.
-    │   ├── interim        <- Intermediate data that has been transformed.
-    │   ├── processed      <- The final, canonical data sets for modeling.
-    │   └── raw            <- The original, immutable data dump.
-    │
-    ├── docs               <- A default Sphinx project; see sphinx-doc.org for details
-    │
-    ├── models             <- Trained and serialized models, model predictions, or model summaries
-    │
-    ├── notebooks          <- Jupyter notebooks. Naming convention is a number (for ordering),
-    │                         the creator's initials, and a short `-` delimited description, e.g.
-    │                         `1.0-jqp-initial-data-exploration`.
-    │
-    ├── references         <- Data dictionaries, manuals, and all other explanatory materials.
-    │
-    ├── reports            <- Generated analysis as HTML, PDF, LaTeX, etc.
-    │   └── figures        <- Generated graphics and figures to be used in reporting
-    │
-    ├── requirements.txt   <- The requirements file for reproducing the analysis environment, e.g.
-    │                         generated with `pip freeze > requirements.txt`
-    │
-    ├── setup.py           <- makes project pip installable (pip install -e .) so src can be imported
-    ├── src                <- Source code for use in this project.
-    │   ├── __init__.py    <- Makes src a Python module
-    │   │
-    │   ├── data           <- Scripts to download or generate data
-    │   │   └── make_dataset.py
-    │   │
-    │   ├── features       <- Scripts to turn raw data into features for modeling
-    │   │   └── build_features.py
-    │   │
-    │   ├── models         <- Scripts to train models and then use trained models to make
-    │   │   │                 predictions
-    │   │   ├── predict_model.py
-    │   │   └── train_model.py
-    │   │
-    │   └── visualization  <- Scripts to create exploratory and results oriented visualizations
-    │       └── visualize.py
-    │
-    └── tox.ini            <- tox file with settings for running tox; see tox.testrun.org
-
+    │   ├── external
+    │   ├── interim
+    │   ├── processed
+    │   └── raw
+    ├── docs
+    ├── models
+    ├── notebooks
+    ├── reports
+    │   └── figures
+    ├── requirements.txt
+    ├── setup.py
+    └── src
+        ├── data
+        │   └── make_dataset.py
+        ├── features
+        │   └── build_features.py
+        ├── models
+        │   ├── build_model.py
+        │   ├── predict_model.py
+        │   └── train_model.py
+        ├── utils
+        │   ├── model_utils.py
+        │   └── twitter_utils.py
+        └── visualization
+            └── visualize.py
 
 --------
 
